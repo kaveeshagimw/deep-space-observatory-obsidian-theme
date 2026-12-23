@@ -2,6 +2,10 @@
 
 A theme for [Obsidian](https://obsidian.md) that looks like an astronomical research station. It uses deep navy, muted cyan and violet, and a fine instrument grid. Labels are small, uppercase and monospaced. Tables and graphs are styled like the printouts and readouts of a control room.
 
+Deep Space Observatory is free and always will be. If it has made your vault a nicer place to think, you can [buy me a coffee](https://buymeacoffee.com/kaveeshaonobsidian). It helps me keep this theme working as Obsidian changes, and make the next one.
+
+<a href="https://www.buymeacoffee.com/kaveeshaonobsidian"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="217" height="60"></a>
+
 ![Deep Space Observatory](./images/gallery-reading.png)
 
 ![Deep Space Observatory in light mode](./images/gallery-light.png)
@@ -93,10 +97,6 @@ The theme bundles no fonts and fetches nothing. It uses the first of these that 
 - Labels, code and readouts: **JetBrains Mono**, IBM Plex Mono, Cascadia Mono, or Consolas
 
 Inter and JetBrains Mono are free, and the theme looks best with them installed.
-
-## Support
-
-Deep Space Observatory is free and always will be. If it has made your vault a nicer place to think, you can [buy me a coffee](https://buymeacoffee.com/kaveeshaonobsidian). It helps me keep this theme working as Obsidian changes, and make the next one.
 
 ## Licence
 
