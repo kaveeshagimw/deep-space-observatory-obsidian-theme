@@ -25,6 +25,10 @@ A theme for [Obsidian](https://obsidian.md) that looks like an astronomical rese
 
 ![Graph view](./images/gallery-graph.png)
 
+**Light mode: tables and checklists**
+
+![Light mode: tables and checklists](./images/gallery-light-tables.png)
+
 **Graph view in light mode**
 
 ![Graph view in light mode](./images/gallery-light-graph.png)

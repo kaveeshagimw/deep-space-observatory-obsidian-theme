@@ -7,9 +7,10 @@
 | `gallery-tables.png` | Dark: table, checklist. |
 | `gallery-callouts.png` | Dark: lists, minor headings, station callouts. |
 | `gallery-red-light.png` | Dark, red-light accent band. |
-| `gallery-light.png` | Light: kicker, log strip, prose. |
+| `gallery-light.png` | Light: kicker, log strip, prose, table. |
+| `gallery-light-tables.png` | Light: table, checklist. |
 | `gallery-graph.png` | Dark: graph view on the polar grid. |
-| `gallery-light-graph.png` | Light: graph view. |
+| `gallery-light-graph.png` | Light: graph view on the polar grid. |
 
 Raw captures (`Screenshot *.png`) are git-ignored; only the renamed copies are
 committed.
