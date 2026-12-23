@@ -4,7 +4,13 @@ All notable changes to Deep Space Observatory are recorded here. Versions follow
 [semantic versioning](https://semver.org); each version is a git tag and a
 GitHub release.
 
-## Unreleased — 1.0.0
+## 1.0.1
+
+- Drop `text-decoration-color` on links, which the community directory's
+  review flags as partially supported. Links still glow on hover.
+- `check.ps1` now fails on the text-decoration longhands.
+
+## 1.0.0
 
 First version.
 

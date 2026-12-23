@@ -905,13 +905,13 @@ body {
 .cm-s-obsidian .cm-link,
 .cm-s-obsidian .cm-url {
   text-underline-offset: 0.22em;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
+/* The directory's review flags text-decoration-color, so a link marks its
+   hover with a glow rather than a brighter underline. */
 .markdown-rendered a:hover,
 .cm-s-obsidian .cm-hmd-internal-link:hover,
 .cm-s-obsidian .cm-link:hover {
-  text-decoration-color: currentColor;
   text-shadow: 0 0 10px var(--dso-glow);
 }
 

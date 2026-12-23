@@ -119,6 +119,17 @@ if (Test-Path $CssPath) {
                       "It stops users overriding the theme with snippets.")
     }
 
+    # The directory's review flags the text-decoration longhands as only
+    # partially supported. The single-value shorthand (none, underline) is fine.
+    $Decoration = @(
+        $Lines | Select-String -Pattern '^\s*text-decoration-(color|style|thickness|line)\s*:' |
+        ForEach-Object { "line $($_.LineNumber)" }
+    )
+    if ($Decoration.Count -gt 0) {
+        Test-Problem ("text-decoration longhands at $($Decoration -join ', ') are flagged by " +
+                      "the directory's review. Use the Obsidian --link-* variables instead.")
+    }
+
     # Both schemes should be supported eventually.
     if ($Css -notmatch '\.theme-light') {
         Test-Warning "No .theme-light block. Light mode is unsupported; fine for now, but worth adding."
