@@ -206,6 +206,30 @@ settings:
     type: variable-text
     default: 46rem
 
+  -
+    id: dso-heading-graph
+    title: Graph view
+    type: heading
+    level: 1
+    collapsed: true
+
+  -
+    id: dso-graph-threads
+    title: Constellation lines
+    description: "How strongly the links between notes show in the graph."
+    type: variable-number-slider
+    default: 0.4
+    min: 0.1
+    max: 1
+    step: 0.05
+
+  -
+    id: dso-graph-plain
+    title: Plain sky
+    description: "Removes the nebulae, background stars, reticle and survey label from behind the graph."
+    type: class-toggle
+    default: false
+
 */
 
 
@@ -1468,37 +1492,160 @@ body.dso-beacon .status-bar::before {
 
 /* ==========================================================================
    20. GRAPH VIEW
-   Nodes as stars, tags as violet, all on a polar grid.
+   A sky survey. Notes are stars, and the links between them faint
+   constellation lines in the band colour, over a polar grid with drifting
+   nebulae, a scatter of background stars and a survey reticle.
+
+   The graph is drawn on a transparent canvas, so everything painted on
+   .view-content shows through behind it. Obsidian reads each graph colour,
+   with its opacity, from hidden .graph-view.color-* elements: the --graph-*
+   variables cover the main ones, and the rules after them set the hover
+   highlights, the ring round the focused note and the arrows, which have no
+   variables. The frame and label are pseudo-elements on .view-content at
+   z-index -1, so they sit under the canvas and take no pointer events.
    ========================================================================== */
+
+body {
+  --dso-graph-threads: 0.4;
+  --dso-graph-label: "SKY SURVEY  \00B7  ALL OBJECTS";
+}
 
 .theme-dark,
 .theme-light {
-  --graph-node: var(--dso-star-dim);
+  --graph-node: var(--dso-star);
   --graph-node-focused: var(--dso-accent-bright);
   --graph-node-tag: var(--dso-second);
   --graph-node-attachment: var(--dso-amber);
   --graph-node-unresolved: var(--dso-star-faint);
-  --graph-line: var(--dso-line-hi);
+  --graph-line: var(--dso-accent);
   --graph-text: var(--dso-star-dim);
 }
 
-.workspace-leaf-content[data-type="graph"] > .view-content,
-.workspace-leaf-content[data-type="localgraph"] > .view-content {
+.theme-dark {
+  --dso-starfield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%23d6dfee'%3E%3Ccircle cx='21' cy='34' r='0.8'/%3E%3Ccircle cx='137' cy='12' r='0.6'/%3E%3Ccircle cx='211' cy='81' r='1'/%3E%3Ccircle cx='66' cy='119' r='0.6'/%3E%3Ccircle cx='169' cy='152' r='0.8'/%3E%3Ccircle cx='14' cy='196' r='0.5'/%3E%3Ccircle cx='104' cy='222' r='0.9'/%3E%3Ccircle cx='190' cy='214' r='0.5'/%3E%3Ccircle cx='92' cy='58' r='0.5'/%3E%3Ccircle cx='238' cy='140' r='0.7'/%3E%3Ccircle cx='48' cy='247' r='0.5'/%3E%3Ccircle cx='246' cy='26' r='0.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.theme-light {
+  --dso-starfield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%235c6b8b'%3E%3Ccircle cx='21' cy='34' r='0.7'/%3E%3Ccircle cx='137' cy='12' r='0.5'/%3E%3Ccircle cx='211' cy='81' r='0.8'/%3E%3Ccircle cx='66' cy='119' r='0.5'/%3E%3Ccircle cx='169' cy='152' r='0.7'/%3E%3Ccircle cx='104' cy='222' r='0.7'/%3E%3Ccircle cx='238' cy='140' r='0.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Links: their strength comes from Style Settings. Hovering a note lights
+   its own links and neighbours in the bright band colour. */
+.graph-view.color-line {
+  opacity: var(--dso-graph-threads);
+}
+
+.graph-view.color-arrow {
+  color: var(--dso-accent);
+  opacity: 0.7;
+}
+
+.graph-view.color-circle,
+.graph-view.color-fill-highlight,
+.graph-view.color-line-highlight {
+  color: var(--dso-accent-bright);
+}
+
+/* --- The sky -------------------------------------------------------------- */
+
+.workspace-leaf-content:is([data-type="graph"], [data-type="localgraph"]) > .view-content {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background-color: var(--background-primary);
   background-image:
+    radial-gradient(ellipse 42% 34% at 27% 30%, color-mix(in srgb, var(--dso-second) 10%, transparent), transparent 70%),
+    radial-gradient(ellipse 38% 30% at 75% 70%, color-mix(in srgb, var(--dso-accent) 8%, transparent), transparent 70%),
+    radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--dso-void) 65%, transparent) 100%),
+    var(--dso-starfield),
     repeating-radial-gradient(circle at center,
       transparent 0 calc(var(--dso-grid-cell) * 5 - 1px),
       var(--dso-grid-minor) calc(var(--dso-grid-cell) * 5 - 1px) calc(var(--dso-grid-cell) * 5)),
     linear-gradient(var(--dso-grid-minor), var(--dso-grid-minor)),
     linear-gradient(var(--dso-grid-minor), var(--dso-grid-minor));
-  background-size: 100% 100%, 1px 100%, 100% 1px;
-  background-position: center, center, center;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 260px 260px, 100% 100%, 1px 100%, 100% 1px;
+  background-position: 0 0, 0 0, 0 0, 0 0, center, center, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, no-repeat, no-repeat, no-repeat;
+}
+
+body.dso-no-grid .workspace-leaf-content:is([data-type="graph"], [data-type="localgraph"]) > .view-content {
+  background-image:
+    radial-gradient(ellipse 42% 34% at 27% 30%, color-mix(in srgb, var(--dso-second) 10%, transparent), transparent 70%),
+    radial-gradient(ellipse 38% 30% at 75% 70%, color-mix(in srgb, var(--dso-accent) 8%, transparent), transparent 70%),
+    radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--dso-void) 65%, transparent) 100%),
+    var(--dso-starfield);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 260px 260px;
+  background-position: 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+}
+
+body.dso-graph-plain .workspace-leaf-content:is([data-type="graph"], [data-type="localgraph"]) > .view-content {
+  background-image: none;
+}
+
+/* The reticle: four corner brackets, as on a telescope's finder. */
+.workspace-leaf-content[data-type="graph"] > .view-content::before {
+  content: "";
+  position: absolute;
+  inset: 1rem;
+  z-index: -1;
+  pointer-events: none;
+  --dso-reticle: color-mix(in srgb, var(--dso-accent) 45%, transparent);
+  background:
+    linear-gradient(var(--dso-reticle), var(--dso-reticle)) left top / 22px 1px,
+    linear-gradient(var(--dso-reticle), var(--dso-reticle)) left top / 1px 22px,
+    linear-gradient(var(--dso-reticle), var(--dso-reticle)) right top / 22px 1px,
+    linear-gradient(var(--dso-reticle), var(--dso-reticle)) right top / 1px 22px,
+    linear-gradient(var(--dso-reticle), var(--dso-reticle)) left bottom / 22px 1px,
+    linear-gradient(var(--dso-reticle), var(--dso-reticle)) left bottom / 1px 22px,
+    linear-gradient(var(--dso-reticle), var(--dso-reticle)) right bottom / 22px 1px,
+    linear-gradient(var(--dso-reticle), var(--dso-reticle)) right bottom / 1px 22px;
   background-repeat: no-repeat;
 }
 
-body.dso-no-grid .workspace-leaf-content[data-type="graph"] > .view-content,
-body.dso-no-grid .workspace-leaf-content[data-type="localgraph"] > .view-content {
-  background-image: none;
+.workspace-leaf-content[data-type="graph"] > .view-content::after {
+  content: var(--dso-graph-label);
+  position: absolute;
+  left: 1.9rem;
+  bottom: 1.6rem;
+  z-index: -1;
+  pointer-events: none;
+  font-family: var(--dso-font-mono);
+  font-size: var(--dso-label-size);
+  letter-spacing: var(--dso-label-tracking);
+  white-space: pre;
+  color: var(--dso-star-faint);
+}
+
+body.dso-graph-plain .workspace-leaf-content[data-type="graph"] > .view-content::before,
+body.dso-graph-plain .workspace-leaf-content[data-type="graph"] > .view-content::after,
+body.is-mobile .workspace-leaf-content[data-type="graph"] > .view-content::before,
+body.is-mobile .workspace-leaf-content[data-type="graph"] > .view-content::after {
+  content: none;
+}
+
+/* --- The controls, as an instrument panel --------------------------------- */
+
+.graph-controls {
+  background-color: color-mix(in srgb, var(--dso-panel) 94%, transparent);
+  border-color: var(--dso-line-hi);
+  box-shadow: inset 2px 0 0 var(--dso-accent), var(--shadow-s);
+}
+
+.graph-controls .graph-control-section > .tree-item-self {
+  font-family: var(--dso-font-mono);
+  font-size: var(--dso-label-size);
+  letter-spacing: var(--dso-label-tracking);
+  text-transform: uppercase;
+  color: var(--dso-accent);
+}
+
+.graph-controls .graph-control-section + .graph-control-section {
+  border-top: 1px solid var(--dso-line);
+}
+
+.graph-controls .setting-item-name {
+  color: var(--dso-star-dim);
 }
 
 

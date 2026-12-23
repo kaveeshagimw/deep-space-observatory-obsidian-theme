@@ -4,6 +4,14 @@ All notable changes to Deep Space Observatory are recorded here. Versions follow
 [semantic versioning](https://semver.org); each version is a git tag and a
 GitHub release.
 
+## 1.1.0
+
+- The graph view as a sky survey: star-white notes joined by constellation
+  lines in the band colour, nebulae and background stars over the polar
+  grid, a reticle and a survey label. Hovering a note lights its links and
+  neighbours. Style Settings: line strength, and a plain sky.
+- A Buy Me a Coffee link, in the README and as the manifest's `fundingUrl`.
+
 ## 1.0.1
 
 - Drop `text-decoration-color` on links, which the community directory's
